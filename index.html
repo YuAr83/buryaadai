@@ -1,4 +1,485 @@
-osc.stop(now + 0.68);
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Образовательные игры с Буряадай — Каталог игр</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky: #0284c7;
+      --sky-bright: #0ea5e9;
+      --sky-light: #e0f2fe;
+      --gold: #d97706;
+      --gold-bright: #f59e0b;
+      --gold-light: #fef3c7;
+      --emerald: #059669;
+      --emerald-bright: #10b981;
+      --emerald-light: #d1fae5;
+      --bg-top: #e0f2fe;
+      --bg-bottom: #fefce8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, #f8fafc 50%, var(--bg-bottom) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ornament-bar {
+      height: 7px;
+      background: repeating-linear-gradient(90deg, var(--sky) 0px, var(--sky) 22px, var(--gold-bright) 22px, var(--gold-bright) 44px, var(--emerald-bright) 44px, var(--emerald-bright) 66px);
+    }
+
+    .site-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid #bae6fd;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--sky);
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+      border: 2px solid #7dd3fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.16);
+    }
+
+    .brand-logo img, .brand-logo svg { width: 100%; height: 100%; object-fit: contain; }
+
+    .brand-title { font-weight: 900; font-size: 1.25rem; line-height: 1.15; }
+    .brand-sub { font-size: 0.78rem; font-weight: 700; color: var(--muted); display: block; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-pill {
+      background: var(--sky-light);
+      color: var(--sky);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #7dd3fc;
+      font-family: inherit;
+    }
+
+    .music-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: var(--sky);
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+    .music-btn:hover { background: var(--sky-light); }
+    .music-btn:active { transform: scale(0.96); }
+    .music-btn.playing {
+      background: var(--emerald-light);
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .container {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 55%, #ecfdf5 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 28px;
+      padding: 24px;
+      display: flex;lign-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 16px 36px rgba(2, 132, 199, 0.1);
+    }
+
+    .hero-content { max-width: 620px; display: flex; flex-direction: column; gap: 10px; }
+    .hero-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      background: var(--gold-light);
+      color: #b45309;
+      border: 1.5px solid #fcd34d;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .hero-title { font-size: 1.75rem; font-weight: 900; line-height: 1.22; color: var(--text); }
+    .hero-desc { font-size: 0.98rem; font-weight: 600; color: var(--muted); line-height: 1.45; }
+
+    .hero-mascot {
+      width: 136px;
+      height: 152px;
+      border-radius: 24px;
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.14);
+    }
+    .hero-mascot img, .hero-mascot svg { width: 100%; height: 100%; object-fit: contain; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-title { font-size: 1.35rem; font-weight: 900; color: var(--text); }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .game-card.featured {
+      border-color: var(--sky-bright);
+      box-shadow: 0 14px 32px rgba(14, 165, 233, 0.15);
+    }
+
+    .game-card.featured:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 38px rgba(14, 165, 233, 0.22);
+    }
+
+    .game-card.coming-soon {
+      opacity: 0.78;
+      background: #f8fafc;
+    }
+
+    .game-cover {
+      height: 175px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fefce8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 14px;
+      border-bottom: 2px solid #e0f2fe;
+    }
+
+    .game-card.coming-soon .game-cover {
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-bottom-color: var(--border);
+      font-size: 3.6rem;
+    }
+
+    .game-cover img, .game-cover svg {
+      height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .game-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--emerald-bright);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(5, 150, 105, 0.25);
+    }
+
+    .game-badge.soon {
+      background: #64748b;
+      box-shadow: none;
+    }
+
+    .game-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .game-title { font-size: 1.18rem; font-weight: 900; color: var(--text); line-height: 1.25; }
+    .game-desc { font-size: 0.88rem; font-weight: 600; color: var(--muted); line-height: 1.42; flex: 1; }
+
+    .game-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--sky-light);
+      color: var(--sky);
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    .play-btn {
+      margin-top: 8px;
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.96rem;
+      text-decoration: none;
+      text-align: center;cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--sky-bright);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--sky);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .play-btn:hover { filter: brightness(1.04); }
+    .play-btn:active { transform: scale(0.98); }
+
+    .soon-btn {
+      margin-top: 8px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-align: center;
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: default;
+    }
+
+    .site-footer {
+      text-align: center;
+      padding: 18px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      border-top: 2px solid var(--border);
+      background: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      .hero-banner { flex-direction: column-reverse; text-align: center; padding: 18px; }
+      .hero-tag { align-self: center; }
+      .hero-title { font-size: 1.4rem; }
+      .hero-mascot { width: 112px; height: 126px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ornament-bar"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#" class="brand">
+      <div class="brand-logo" data-mascot="head"></div>
+      <div>
+        <span class="brand-title">Игры Буряадай</span>
+        <span class="brand-sub">Познавательные и языковые онлайн-игры</span>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="bg-music-btn" class="header-pill music-btn" onclick="togglePortalMusic()">🔇   Музыка</button>
+      <div class="header-pill">Бесплатно • Без установки</div>
+    </div>
+  </div>
+</header>
+
+<audio id="portal-music" src="music.mp3" loop preload="auto"></audio>
+
+<main class="container">
+  <section class="hero-banner">
+    <div class="hero-content">
+      <span class="hero-tag">Учимся играя • Для детей и взрослых</span>
+      <h1 class="hero-title">Добро пожаловать в игровой портал «Буряадай»!</h1>
+      <p class="hero-desc">
+        Здесь собраны интерактивные игры для знакомства с бурятским языком, культурой и природой Байкала. Выбирайте игру ниже и начинайте приключение прямо в браузере!
+      </p>
+    </div>
+    <div class="hero-mascot" data-mascot="full"></div>
+  </section>
+
+  <div>
+    <div class="section-head">
+      <h2 class="section-title">Наши игры</h2>
+    </div>
+  </div>
+
+  <section class="games-grid">
+    <!-- Игра 1: Буряадай -->
+    <article class="game-card featured">
+      <div class="game-cover">
+        <span class="game-badge">Доступно</span>
+        <div data-mascot="full" style="height:100%; display:flex; align-items:center; justify-content:center;"></div>
+      </div>
+      <div class="game-body">
+        <h3 class="game-title">Изучаем бурятский язык с Буряадай</h3>
+        <p class="game-desc">
+          7 тематических дней обучения вместе с овечкой Буряадай: семья, дом, еда, школа, праздник Сагаалган, путешествие и Байкал. Карточки слов, диалоги, конструктор букв и встроенный словарь.
+        </p>
+        <div class="game-tags">
+          <span class="tag">7 дней</span>
+          <span class="tag">Базовые слова</span>
+          <span class="tag">Словарь</span>
+        </div>
+        <a href="games/buryaadai/index.html" class="play-btn">▶ Играть сейчас</a>
+      </div>
+    </article>
+
+    <!-- Слот под будущую игру 2 -->
+    <article class="game-card coming-soon">
+      <div class="game-cover">
+        <span class="game-badge soon">В разработке</span>
+        <span>🏔️  </span>
+      </div>
+      <div class="game-body">
+        <h3 class="game-title">Тайны и легенды Байкала</h3>
+        <p class="game-desc">
+          Интерактивная викторина и путешествие по самым красивым местам Бурятии и озера Байкал. Скоро появится в каталоге!
+        </p>
+        <div class="game-tags">
+          <span class="tag">Викторина</span>
+          <span class="tag">Байкал</span>
+        </div><div class="soon-btn">Скоро открытие</div>
+      </div>
+    </article>
+
+    <!-- Слот под будущую игру 3 -->
+    <article class="game-card coming-soon">
+      <div class="game-cover">
+        <span class="game-badge soon">В разработке</span>
+        <span>📖  </span>
+      </div>
+      <div class="game-body">
+        <h3 class="game-title">Бурятские сказки и загадки</h3>
+        <p class="game-desc">
+          Интерактивные истории с выбором действий и народными загадками на русском и бурятском языках.
+        </p>
+        <div class="game-tags">
+          <span class="tag">Сказки</span>
+          <span class="tag">Загадки</span>
+        </div>
+        <div class="soon-btn">Скоро открытие</div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer class="site-footer">
+  © 2027 Игровой портал «Буряадай» • Все игры работают прямо в браузере
+</footer>
+
+<script>
+  const MASCOT_PATH = 'games/buryaadai/images/buryaadai.png';
+
+  const SHEEP_FULL_SVG = `<svg viewBox="0 0 220 245" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef08a" stop-opacity="0.98"/><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.42"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="woolGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fffdf9"/><stop offset="100%" stop-color="#efe4cf"/></linearGradient></defs><circle cx="186" cy="128" r="30" fill="url(#lanternGlow)"/><path d="M164 226 L164 78 C164 62, 184 62, 184 76" fill="none" stroke="#7c4716" stroke-width="6.5" stroke-linecap="round"/><path d="M164 84 L153 99 M164 84 L173 100" stroke="#0284c7" stroke-width="4.2" stroke-linecap="round"/><line x1="184" y1="76" x2="184" y2="96" stroke="#78350f" stroke-width="2.5"/><polygon points="175,98 193,98 196,105 172,105" fill="#92400e"/><rect x="174" y="105" width="20" height="24" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/><ellipse cx="184" cy="118" rx="4.5" ry="7.5" fill="#f59e0b"/><path d="M68 136 Q42 124 38 104" fill="none" stroke="url(#woolGrad)" stroke-width="18" stroke-linecap="round"/><ellipse cx="37" cy="100" rx="8.5" ry="10.5" transform="rotate(-20 37 100)" fill="#8c6244"/><rect x="82" y="182" width="18" height="28" rx="9" fill="#efe4cf"/><rect x="116" y="182" width="18" height="28" rx="9" fill="#efe4cf"/><rect x="83" y="203" width="16" height="11" rx="5" fill="#7c5338"/><rect x="117" y="203" width="16" height="11" rx="5" fill="#7c5338"/><ellipse cx="108" cy="156" rx="40" ry="42" fill="url(#woolGrad)" stroke="#e2d4bc" stroke-width="2"/><circle cx="76" cy="146" r="14" fill="url(#woolGrad)"/><circle cx="140" cy="146" r="14" fill="url(#woolGrad)"/><circle cx="78" cy="172" r="14" fill="url(#woolGrad)"/><circle cx="138" cy="172" r="14" fill="url(#woolGrad)"/><path d="M142 138 Q154 134 162 128" fill="none" stroke="url(#woolGrad)" stroke-width="16" stroke-linecap="round"/><circle cx="163" cy="127" r="7" fill="#8c6244"/><path d="M84 114 L132 174" stroke="#9a4e1c" stroke-width="7" stroke-linecap="round"/><g transform="translate(53, 148) rotate(-14)"><rect x="2" y="-12" width="11" height="18" rx="2" transform="rotate(-18 2 -12)" fill="#e7d5b5" stroke="#92400e" stroke-width="1.5"/><circle cx="28" cy="-4" r="9" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><line x1="28" y1="-10" x2="28" y2="2" stroke="#dc2626" stroke-width="1.8"/><rect x="0" y="2" width="44" height="35" rx="8" fill="#b45309" stroke="#78350f" stroke-width="2"/><path d="M0 10 Q22 22 44 10 L44 6 Q44 2 38 2 L6 2 Q0 2 0 6 Z" fill="#9a3412"/><rect x="17" y="7" width="10" height="10" rx="2" fill="none" stroke="#fde68a" stroke-width="1.5"/></g><path d="M82 110 Q108 124 134 110" fill="none" stroke="#b45309" stroke-width="3.5" stroke-linecap="round"/><path d="M108 118 L103 130 L115 130 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/><circle cx="109" cy="131" r="2.5" fill="#475569"/><path d="M80 112 Q108 124 136 112" fill="none"stroke="#0284c7" stroke-width="7.5" stroke-linecap="round"/><path d="M128 115 L124 142 M134 115 L136 142" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round"/><ellipse cx="58" cy="76" rx="19" ry="9.5" transform="rotate(-15 58 76)" fill="#efe4cf" stroke="#e2d4bc" stroke-width="2"/><ellipse cx="60" cy="76" rx="12" ry="5" transform="rotate(-15 60 76)" fill="#fecdd3" opacity="0.75"/><ellipse cx="158" cy="76" rx="19" ry="9.5" transform="rotate(15 158 76)" fill="#efe4cf" stroke="#e2d4bc" stroke-width="2"/><ellipse cx="156" cy="76" rx="12" ry="5" transform="rotate(15 156 76)" fill="#fecdd3" opacity="0.75"/><circle cx="108" cy="43" r="18" fill="url(#woolGrad)"/><circle cx="88" cy="49" r="16" fill="url(#woolGrad)"/><circle cx="128" cy="49" r="16" fill="url(#woolGrad)"/><circle cx="75" cy="58" r="11" fill="url(#woolGrad)"/><circle cx="141" cy="58" r="11" fill="url(#woolGrad)"/><ellipse cx="108" cy="82" rx="34" ry="30" fill="#fffaf0" stroke="#e7dcc8" stroke-width="2"/><ellipse cx="84" cy="88" rx="6.5" ry="4.2" fill="#fda4af" opacity="0.6"/><ellipse cx="132" cy="88" rx="6.5" ry="4.2" fill="#fda4af" opacity="0.6"/><circle cx="93" cy="78" r="5.2" fill="#1e293b"/><circle cx="91.5" cy="76.5" r="1.9" fill="#ffffff"/><circle cx="123" cy="78" r="5.2" fill="#1e293b"/><circle cx="121.5" cy="76.5" r="1.9" fill="#ffffff"/><path d="M108 89 L108 94 M101 94 Q108 99 115 94" fill="none" stroke="#78350f" stroke-width="2.1" stroke-linecap="round"/></svg>`;
+  const SHEEP_HEAD_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="16" cy="50" rx="13" ry="7" transform="rotate(-15 16 50)" fill="#efe4cf"/><ellipse cx="84" cy="50" rx="13" ry="7" transform="rotate(15 84 50)" fill="#efe4cf"/><circle cx="50" cy="24" r="15" fill="#fffdf9"/><circle cx="34" cy="29" r="13" fill="#fffdf9"/><circle cx="66" cy="29" r="13" fill="#fffdf9"/><ellipse cx="50" cy="55" rx="28" ry="25" fill="#fffaf0" stroke="#e7dcc8" stroke-width="2"/><ellipse cx="32" cy="60" rx="5" ry="3.5" fill="#fda4af" opacity="0.6"/><ellipse cx="68" cy="60" rx="5" ry="3.5" fill="#fda4af" opacity="0.6"/><circle cx="38" cy="51" r="4.2" fill="#1e293b"/><circle cx="36.8" cy="49.8" r="1.5" fill="#ffffff"/><circle cx="62" cy="51" r="4.2" fill="#1e293b"/><circle cx="60.8" cy="49.8" r="1.5" fill="#ffffff"/><path d="M44 65 Q50 70 56 65" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/><path d="M30 78 Q50 86 70 78" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/></svg>`;
+
+  function fallbackSvg(el, mode) {
+    if (el && el.parentElement) {
+      el.parentElement.innerHTML = mode === 'head' ? SHEEP_HEAD_SVG : SHEEP_FULL_SVG;
+    }
+  }
+
+  document.querySelectorAll('[data-mascot]').forEach(el => {
+    const mode = el.getAttribute('data-mascot');
+    el.innerHTML = `<img src="${MASCOT_PATH}" alt="Овечка Буряадай" onerror="fallbackSvg(this, '${mode}')" />`;
+  });
+
+  // Управление фоновой музыкой портала (music.mp3 + встроенная мелодия если файл ещё не загружен)
+  let fallbackCtx = null;
+  let fallbackTimer = null;
+  let isFallbackPlaying = false;
+
+  function startFallbackMelody() {
+    if (isFallbackPlaying) return;
+    isFallbackPlaying = true;
+    try {
+      if (!fallbackCtx) fallbackCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (fallbackCtx.state === 'suspended') fallbackCtx.resume();
+      const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00];
+      let step = 0;
+      const playNote = () => {
+        if (!isFallbackPlaying) return;
+        const now = fallbackCtx.currentTime;
+        const osc = fallbackCtx.createOscillator();
+        const gain = fallbackCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(scale[step % scale.length], now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.65);
+        osc.connect(gain);
+        gain.connect(fallbackCtx.destination);
+        osc.start(now);osc.stop(now + 0.68);
         step++;
       };
       playNote();
@@ -21,18 +502,18 @@ osc.stop(now + 0.68);
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise.then(() => {
-          btn.textContent = '🎵 Музыка вкл.';
+          btn.textContent = '🎵   Музыка вкл.';
           btn.classList.add('playing');
         }).catch(() => {
           startFallbackMelody();
-          btn.textContent = '🎵 Музыка вкл.';
+          btn.textContent = '🎵   Музыка вкл.';
           btn.classList.add('playing');
         });
       }
     } else {
       audio.pause();
       stopFallbackMelody();
-      btn.textContent = '🔇 Музыка';
+      btn.textContent = '🔇   Музыка';
       btn.classList.remove('playing');
     }
   }
