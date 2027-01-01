@@ -1,4 +1,1262 @@
-showFeedback('hint', 'Не совсем так! Нажми «Сбросить буквы» и попробуй собрать слово ещё раз.');
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Изучаем бурятский язык с Буряадай</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky: #0284c7;
+      --sky-bright: #0ea5e9;
+      --sky-light: #e0f2fe;
+      --gold: #d97706;
+      --gold-bright: #f59e0b;
+      --gold-light: #fef3c7;
+      --emerald: #059669;
+      --emerald-bright: #10b981;
+      --emerald-light: #d1fae5;
+      --bg-top: #e0f2fe;
+      --bg-bottom: #fefce8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, #f8fafc 50%, var(--bg-bottom) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(2, 132, 199, 0.15);
+      border: 2px solid #bae6fd;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 90vh;
+    }
+
+    .ornament-bar {
+      height: 6px;
+      background: repeating-linear-gradient(90deg, var(--sky) 0px, var(--sky) 18px, var(--gold-bright) 18px, var(--gold-bright) 36px, var(--emerald-bright) 36px, var(--emerald-bright) 54px);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #ffffff;
+      border-bottom: 2px solid var(--border);
+      gap: 8px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.2rem; color: var(--sky); letter-spacing: -0.02em; }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+      border: 2px solid #7dd3fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.18);
+    }
+
+    .brand-badge svg, .brand-badge img { width: 100%; height: 100%; object-fit: contain; }
+
+    .stats-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .stat-pill { display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; font-weight: 800; font-size: 0.84rem; }
+    .stat-streak { background: var(--gold-light); color: #b45309; }
+    .stat-stars { background: var(--sky-light); color: var(--sky); }
+    .sfx-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #bae6fd;
+      background: #f0f9ff;
+      color: var(--sky);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .sfx-toggle-btn:active { transform: scale(0.92); }
+    .sfx-toggle-btn.muted { background: #f1f5f9; border-color: #cbd5e1; color: var(--muted); }
+
+    .main-area { flex: 1; padding: 16px; display: flex; flex-direction: column; overflow-y: auto; }
+    .screen { display: none; flex-direction: column; gap: 16px; flex: 1; animation: fadeIn 0.25s ease; }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .mascot-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 22px;
+      padding: 12px 14px;
+    }
+
+    .mascot-hero-wrap {
+      position: relative;
+      width: 82px;
+      height: 94px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.14);
+      padding: 3px;
+    }
+
+    .mascot-hero-wrap svg, .mascot-hero-wrap img { width: 100%; height: 100%; object-fit: contain; }
+
+    .mascot-avatar-sm {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.15);
+    }
+
+    .mascot-text { font-size: 0.94rem; line-height: 1.38; font-weight: 800; color: var(--text); min-width: 0; }
+    .mascot-sub { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
+
+    .map-path { display: flex; flex-direction: column; gap: 14px; padding: 4px 0; }
+
+    .location-card {
+      border-radius: 22px;
+      padding: 14px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .location-card.unlocked { border-color: var(--sky-bright); background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%); box-shadow: 0 8px 20px rgba(14, 165, 233, 0.12); }
+    .location-card.completed { border-color: var(--emerald-bright); background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%); }
+    .location-card.locked { opacity: 0.7; background: #f8fafc; }
+
+    .loc-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .loc-icon { width: 48px; height: 48px; border-radius: 16px; background: var(--sky-light); display: flex; align-items: center; justify-content: center; font-size: 1.65rem; flex-shrink: 0; }
+    .loc-icon svg { width: 36px; height: 36px; }
+    .location-card.completed .loc-icon { background: var(--emerald-light); }
+    .loc-title { font-weight: 900; font-size: 1rem; word-break: break-word; }
+    .loc-desc { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-top: 2px; line-height: 1.3; }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      white-space: normal;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--sky-bright); color: #ffffff; box-shadow: 0 4px 0 var(--sky); }
+    .btn-emerald { background: var(--emerald-bright); color: #ffffff; box-shadow: 0 4px 0 var(--emerald); }
+    .btn-outline { background: #ffffff; color: var(--sky); border: 2px solid #bae6fd; }
+    .btn-full { width: 100%; padding: 13px 16px; font-size: 0.95rem; }
+
+    .lesson-header { display: flex; align-items: center; gap: 8px; }
+    .close-btn { width: 34px; height: 34px; border-radius: 12px; border: 2px solid var(--border); background: #ffffff; font-weight: 800; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .progress-track { flex: 1; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; min-width: 40px; }.progress-fill { height: 100%; background: linear-gradient(90deg, var(--sky-bright) 0%, var(--emerald-bright) 100%); width: 25%; border-radius: 999px; transition: width 0.35s ease; }
+    .gentle-badge { font-size: 0.72rem; font-weight: 800; color: var(--emerald); background: var(--emerald-light); padding: 5px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+
+    .task-box { background: #ffffff; border: 2px solid var(--border); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px; width: 100%; overflow: hidden; }
+    .task-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; color: var(--sky); }
+    .task-question { font-size: 1.12rem; font-weight: 900; line-height: 1.32; word-break: break-word; }
+
+    .intro-card {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 22px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .intro-visual {
+      width: 116px;
+      height: 116px;
+      border-radius: 26px;
+      background: #ffffff;
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.4rem;
+      line-height: 1;
+    }
+
+    .intro-visual svg { width: 84px; height: 84px; }
+
+    .intro-word-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 2px solid #7dd3fc;
+      padding: 8px 22px;
+      border-radius: 16px;
+      box-shadow: 0 3px 0 #bae6fd;
+    }
+
+    .intro-word { font-size: 1.35rem; font-weight: 900; color: var(--sky); }
+
+    .intro-ru-translation {
+      background: var(--gold-light);
+      border: 1.5px solid #fde68a;
+      color: #92400e;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 9px 14px;
+      border-radius: 14px;
+      line-height: 1.35;
+      width: 100%;
+    }
+
+    .word-prompt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--sky-light);
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 2px solid #7dd3fc;
+      text-align: center;
+    }
+    .word-prompt-text { font-weight: 900; font-size: 1.15rem; color: var(--sky); }
+
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .option-card {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 90px;
+      min-width: 0;
+    }
+
+    .option-card.image-only { padding: 18px 8px; min-height: 104px; }
+    .option-card.image-only .option-emoji { font-size: 3rem; }
+    .option-card.text-only { padding: 16px 10px; min-height: 76px; }
+    .option-card.text-only .option-word { font-size: 1rem; font-weight: 900; color: var(--text); }
+    .option-card:hover { border-color: #7dd3fc; background: #f0f9ff; }
+    .option-card.correct { border-color: var(--emerald-bright); background: var(--emerald-light); }
+    .option-card.gentle-retry { border-color: var(--gold-bright); background: var(--gold-light); }
+
+    .option-emoji { font-size: 2.1rem; display: flex; align-items: center; justify-content: center; line-height: 1; }
+    .option-emoji svg { width: 48px; height: 48px; }
+    .option-card.image-only .option-emoji svg { width: 66px; height: 66px; }
+    .option-word { font-weight: 800; font-size: 0.92rem; line-height: 1.25; word-break: break-word; }.word-slots { display: flex; justify-content: center; gap: 7px; min-height: 52px; padding: 10px 8px; background: #f1f5f9; border-radius: 16px; flex-wrap: wrap; }
+    .slot-tile { width: 42px; height: 46px; border-radius: 12px; background: #ffffff; border: 2px dashed #94a3b8; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.25rem; color: var(--sky); }
+    .slot-tile.filled { border-style: solid; border-color: var(--sky-bright); background: var(--sky-light); }
+
+    .letter-bank { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .letter-btn { width: 44px; height: 46px; border-radius: 14px; border: 2px solid #cbd5e1; background: #ffffff; font-family: inherit; font-weight: 900; font-size: 1.2rem; color: var(--text); cursor: pointer; box-shadow: 0 3px 0 #cbd5e1; }
+    .letter-btn.special-letter { border-color: var(--gold-bright); background: var(--gold-light); color: #b45309; box-shadow: 0 3px 0 var(--gold-bright); }
+    .letter-btn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+
+    .feedback-banner { border-radius: 18px; padding: 12px 14px; font-weight: 800; font-size: 0.88rem; display: none; align-items: center; gap: 10px; line-height: 1.35; }
+    .feedback-banner.show { display: flex; }
+    .feedback-banner.success { background: var(--emerald-light); color: #065f46; border: 2px solid #6ee7b7; }
+    .feedback-banner.hint { background: var(--gold-light); color: #92400e; border: 2px solid #fcd34d; }
+
+    .feedback-avatar { width: 44px; height: 44px; border-radius: 50%; background: #ffffff; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255, 255, 255, 0.8); padding: 2px; }
+    .feedback-avatar svg, .feedback-avatar img { width: 100%; height: 100%; object-fit: contain; }
+
+    .finish-mascot { width: 112px; height: 126px; border-radius: 24px; background: linear-gradient(135deg, #e0f2fe 0%, #fefce8 100%); border: 2px solid #bae6fd; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4px; }
+    .finish-mascot svg, .finish-mascot img { width: 100%; height: 100%; object-fit: contain; }
+
+    .dict-search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 8px 12px;
+    }
+    .dict-search-input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+    .dict-group-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--sky);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 2px;
+      margin-top: 4px;
+    }
+    .dict-word-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      gap: 10px;
+    }
+    .dict-word-card.learned {
+      border-color: #a7f3d0;
+      background: #f0fdf4;
+    }
+    .dict-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .dict-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--sky-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .dict-icon svg { width: 30px; height: 30px; }
+    .dict-buryat { font-weight: 900; font-size: 0.98rem; color: var(--text); }
+    .dict-ru { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .dict-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dict-badge.done { background: var(--emerald-light); color: #065f46; }.bottom-nav { display: flex; border-top: 2px solid var(--border); background: #ffffff; padding: 8px 10px; gap: 8px; }
+    .nav-item { flex: 1; border: none; background: transparent; padding: 8px 4px; border-radius: 14px; font-family: inherit; font-weight: 800; font-size: 0.82rem; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .nav-item.active { background: var(--sky-light); color: var(--sky); }
+    .nav-icon { font-size: 1.25rem; }
+
+    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #ffffff; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 50; max-width: 90vw; text-align: center; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="ornament-bar"></div>
+
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-badge" data-mascot="head"></div>
+      <span>Буряадай</span>
+    </div>
+    <div class="stats-row">
+      <button id="sfx-toggle-btn" class="sfx-toggle-btn" onclick="toggleSoundEffects()" title="Звуковые эффекты">🔊  </button>
+      <div class="stat-pill stat-streak" title="Дней подряд"><span>🔥  </span><span id="streak-count">1 дн.</span></div>
+      <div class="stat-pill stat-stars" title="Звёздочки знаний"><span>⭐  </span><span id="stars-count">0</span></div>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <section id="screen-map" class="screen active">
+      <div class="mascot-card">
+        <div class="mascot-hero-wrap">
+          <div data-mascot="full" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
+        </div>
+        <div class="mascot-text">
+          Сайн байна! Давай изучим бурятский язык за 7 дней!
+          <span class="mascot-sub" id="map-subtitle">Я овечка Буряадай — помогу тебе легко освоить базовые слова шаг за шагом!</span>
+        </div>
+      </div>
+
+      <div class="map-path" id="map-list"></div>
+    </section>
+
+    <section id="screen-lesson" class="screen">
+      <div class="lesson-header">
+        <button class="close-btn" onclick="cancelLesson()" title="Вернуться на карту">✕</button>
+        <div class="progress-track"><div class="progress-fill" id="lesson-progress"></div></div>
+        <div class="gentle-badge">Без потери жизней 💚  </div>
+      </div>
+
+      <div id="lesson-container"></div>
+      <div id="feedback-banner" class="feedback-banner"></div>
+      <button id="next-step-btn" class="btn btn-emerald btn-full" style="display: none;" onclick="nextStep()">Дальше ➔</button>
+    </section>
+
+    <section id="screen-dictionary" class="screen">
+      <div class="mascot-card">
+        <div class="mascot-avatar-sm">📚  </div>
+        <div class="mascot-text">
+          Словарь игры «Буряадай»
+          <span class="mascot-sub" id="dict-stats-sub">Все базовые слова и фразы из 7 дней обучения</span>
+        </div>
+      </div>
+
+      <div class="dict-search-box">
+        <span>🔍  </span>
+        <input type="text" id="dict-search-input" class="dict-search-input" placeholder="Поиск по бурятскому или русскому слову..." oninput="renderDictionary()" />
+      </div>
+
+      <div id="dictionary-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+
+      <div style="margin-top: auto; padding-top: 12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-outline" style="font-size: 0.8rem; padding: 8px 14px;" onclick="resetProgress()">↺ Сбросить звёзды</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-map" onclick="switchTab('map')"><span class="nav-icon">🗺️  </span><span>Карта</span></button>
+    <button class="nav-item" id="nav-dictionary" onclick="switchTab('dictionary')"><span class="nav-icon">📚  </span><span>Словарь</span></button></nav>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const TEST_UNLOCK_ALL_ROUNDS = false;
+  const MASCOT_ASSET_PATH = 'images/buryaadai.png';
+
+  const BUUZA_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="82" rx="42" ry="11" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2.5"/><ellipse cx="50" cy="80" rx="31" ry="6.5" fill="#bae6fd"/><path d="M36 22 Q32 15 37 9M50 18 Q54 11 49 5M64 22 Q68 15 63 9" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/><path d="M18 68 C16 44, 30 28, 50 28 C70 28, 84 44, 82 68 C82 76, 68 80, 50 80 C32 80, 18 76, 18 68 Z" fill="#fffbeb" stroke="#d97706" stroke-width="2.6"/><path d="M43 32 Q31 44 25 63M46 33 Q39 48 36 68M50 34 L50 70M54 33 Q61 48 64 68M57 32 Q69 44 75 63" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round"/><ellipse cx="50" cy="30" rx="10.5" ry="5" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/><ellipse cx="50" cy="30" rx="5" ry="2.4" fill="#92400e"/></svg>`;
+  const BURYAT_TEA_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M38 25 Q34 17 39 10M51 22 Q55 14 50 7M63 25 Q67 17 62 10" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/><path d="M36 77 L64 77 L61 84 C61 86, 39 86, 39 84 Z" fill="#0369a1"/><path d="M16 40 C16 64, 28 78, 50 78 C72 78, 84 64, 84 40 Z" fill="#0284c7" stroke="#0369a1" stroke-width="2.5"/><path d="M20 53 Q50 61 80 53" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="40" rx="34" ry="10.5" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/><ellipse cx="50" cy="41" rx="30" ry="8" fill="#d99b66"/></svg>`;
+  const BOOK_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M12 26 Q31 20 50 28 Q69 20 88 26 L88 78 Q69 70 50 78 Q31 70 12 78 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.5"/><path d="M16 23 Q33 17 50 26 L50 74 Q33 66 16 73 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/><path d="M84 23 Q67 17 50 26 L50 74 Q67 66 84 73 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/><path d="M62 22 L62 85 L66 80 L70 85 L70 21 Z" fill="#f59e0b"/><circle cx="32" cy="39" r="6" fill="#38bdf8"/><line x1="22" y1="52" x2="43" y2="52" stroke="#64748b" stroke-width="2.4"/><line x1="57" y1="36" x2="77" y2="36" stroke="#64748b" stroke-width="2.4"/><line x1="57" y1="45" x2="77" y2="45" stroke="#64748b" stroke-width="2.4"/></svg>`;
+  const NOTEBOOK_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="14" width="56" height="72" rx="7" fill="#10b981" stroke="#047857" stroke-width="2.5"/><rect x="18" y="22" width="11" height="4" rx="2" fill="#475569"/><rect x="18" y="40" width="11" height="4" rx="2" fill="#475569"/><rect x="18" y="58" width="11" height="4" rx="2" fill="#475569"/><rect x="35" y="28" width="34" height="24" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.8"/><line x1="40" y1="36" x2="64" y2="36" stroke="#38bdf8" stroke-width="2"/><line x1="40" y1="44" x2="60" y2="44" stroke="#38bdf8" stroke-width="2"/><g transform="translate(62, 56) rotate(32)"><rect x="0" y="0" width="8" height="26" rx="1.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><polygon points="0,26 8,26 4,33" fill="#fde68a"/></g></svg>`;
+  const LETTER_AA_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="14" width="76" height="72" rx="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/><rect x="18" y="20" width="64" height="60" rx="13" fill="#ffffff" stroke="#fde68a" stroke-width="2"/><text x="50" y="63" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="40" fill="#0284c7">Аа</text></svg>`;const SHEEP_FULL_SVG = `<svg viewBox="0 0 220 245" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef08a" stop-opacity="0.98"/><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.42"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="woolGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fffdf9"/><stop offset="100%" stop-color="#efe4cf"/></linearGradient></defs><circle cx="186" cy="128" r="30" fill="url(#lanternGlow)"/><path d="M164 226 L164 78 C164 62, 184 62, 184 76" fill="none" stroke="#7c4716" stroke-width="6.5" stroke-linecap="round"/><path d="M164 84 L153 99 M164 84 L173 100" stroke="#0284c7" stroke-width="4.2" stroke-linecap="round"/><line x1="184" y1="76" x2="184" y2="96" stroke="#78350f" stroke-width="2.5"/><polygon points="175,98 193,98 196,105 172,105" fill="#92400e"/><rect x="174" y="105" width="20" height="24" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/><ellipse cx="184" cy="118" rx="4.5" ry="7.5" fill="#f59e0b"/><path d="M68 136 Q42 124 38 104" fill="none" stroke="url(#woolGrad)" stroke-width="18" stroke-linecap="round"/><ellipse cx="37" cy="100" rx="8.5" ry="10.5" transform="rotate(-20 37 100)" fill="#8c6244"/><rect x="82" y="182" width="18" height="28" rx="9" fill="#efe4cf"/><rect x="116" y="182" width="18" height="28" rx="9" fill="#efe4cf"/><rect x="83" y="203" width="16" height="11" rx="5" fill="#7c5338"/><rect x="117" y="203" width="16" height="11" rx="5" fill="#7c5338"/><ellipse cx="108" cy="156" rx="40" ry="42" fill="url(#woolGrad)" stroke="#e2d4bc" stroke-width="2"/><circle cx="76" cy="146" r="14" fill="url(#woolGrad)"/><circle cx="140" cy="146" r="14" fill="url(#woolGrad)"/><circle cx="78" cy="172" r="14" fill="url(#woolGrad)"/><circle cx="138" cy="172" r="14" fill="url(#woolGrad)"/><path d="M142 138 Q154 134 162 128" fill="none" stroke="url(#woolGrad)" stroke-width="16" stroke-linecap="round"/><circle cx="163" cy="127" r="7" fill="#8c6244"/><path d="M84 114 L132 174" stroke="#9a4e1c" stroke-width="7" stroke-linecap="round"/><g transform="translate(53, 148) rotate(-14)"><rect x="2" y="-12" width="11" height="18" rx="2" transform="rotate(-18 2 -12)" fill="#e7d5b5" stroke="#92400e" stroke-width="1.5"/><circle cx="28" cy="-4" r="9" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><line x1="28" y1="-10" x2="28" y2="2" stroke="#dc2626" stroke-width="1.8"/><rect x="0" y="2" width="44" height="35" rx="8" fill="#b45309" stroke="#78350f" stroke-width="2"/><path d="M0 10 Q22 22 44 10 L44 6 Q44 2 38 2 L6 2 Q0 2 0 6 Z" fill="#9a3412"/><rect x="17" y="7" width="10" height="10" rx="2" fill="none" stroke="#fde68a" stroke-width="1.5"/></g><path d="M82 110 Q108 124 134 110" fill="none" stroke="#b45309" stroke-width="3.5" stroke-linecap="round"/><path d="M108 118 L103 130 L115 130 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/><circle cx="109" cy="131" r="2.5" fill="#475569"/><path d="M80 112 Q108 124 136 112" fill="none" stroke="#0284c7" stroke-width="7.5" stroke-linecap="round"/><path d="M128 115 L124 142 M134 115 L136 142" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round"/><ellipse cx="58" cy="76" rx="19" ry="9.5" transform="rotate(-15 58 76)" fill="#efe4cf" stroke="#e2d4bc" stroke-width="2"/><ellipse cx="60" cy="76" rx="12" ry="5" transform="rotate(-15 60 76)" fill="#fecdd3" opacity="0.75"/><ellipse cx="158" cy="76" rx="19" ry="9.5" transform="rotate(15 158 76)" fill="#efe4cf" stroke="#e2d4bc" stroke-width="2"/><ellipse cx="156" cy="76" rx="12" ry="5" transform="rotate(15 156 76)" fill="#fecdd3" opacity="0.75"/><circle cx="108" cy="43" r="18" fill="url(#woolGrad)"/><circle cx="88" cy="49" r="16" fill="url(#woolGrad)"/><circle cx="128" cy="49" r="16" fill="url(#woolGrad)"/><circle cx="75" cy="58" r="11" fill="url(#woolGrad)"/><circle cx="141" cy="58" r="11" fill="url(#woolGrad)"/><ellipse cx="108" cy="82" rx="34" ry="30" fill="#fffaf0"stroke="#e7dcc8" stroke-width="2"/><ellipse cx="84" cy="88" rx="6.5" ry="4.2" fill="#fda4af" opacity="0.6"/><ellipse cx="132" cy="88" rx="6.5" ry="4.2" fill="#fda4af" opacity="0.6"/><circle cx="93" cy="78" r="5.2" fill="#1e293b"/><circle cx="91.5" cy="76.5" r="1.9" fill="#ffffff"/><circle cx="123" cy="78" r="5.2" fill="#1e293b"/><circle cx="121.5" cy="76.5" r="1.9" fill="#ffffff"/><path d="M108 89 L108 94 M101 94 Q108 99 115 94" fill="none" stroke="#78350f" stroke-width="2.1" stroke-linecap="round"/></svg>`;
+  const SHEEP_HEAD_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="16" cy="50" rx="13" ry="7" transform="rotate(-15 16 50)" fill="#efe4cf"/><ellipse cx="84" cy="50" rx="13" ry="7" transform="rotate(15 84 50)" fill="#efe4cf"/><circle cx="50" cy="24" r="15" fill="#fffdf9"/><circle cx="34" cy="29" r="13" fill="#fffdf9"/><circle cx="66" cy="29" r="13" fill="#fffdf9"/><ellipse cx="50" cy="55" rx="28" ry="25" fill="#fffaf0" stroke="#e7dcc8" stroke-width="2"/><ellipse cx="32" cy="60" rx="5" ry="3.5" fill="#fda4af" opacity="0.6"/><ellipse cx="68" cy="60" rx="5" ry="3.5" fill="#fda4af" opacity="0.6"/><circle cx="38" cy="51" r="4.2" fill="#1e293b"/><circle cx="36.8" cy="49.8" r="1.5" fill="#ffffff"/><circle cx="62" cy="51" r="4.2" fill="#1e293b"/><circle cx="60.8" cy="49.8" r="1.5" fill="#ffffff"/><path d="M44 65 Q50 70 56 65" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/><path d="M30 78 Q50 86 70 78" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/></svg>`;
+
+  const STORAGE_KEY = 'buryaadai_kids_state_release_v1';
+
+  let appState = loadState();
+  let activeLessonIndex = 0;
+  let currentStepIndex = 0;
+  let builtWord = [];
+  let isStepSolved = false;
+  let audioCtx = null;
+
+  function playTone(type) {
+    if (appState.sfxMuted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const notes = {
+        tap: [{ f: 520, d: 0.06, t: 0, v: 0.1 }],
+        success: [
+          { f: 523.25, d: 0.11, t: 0, v: 0.14 },
+          { f: 659.25, d: 0.11, t: 0.09, v: 0.14 },
+          { f: 783.99, d: 0.18, t: 0.18, v: 0.16 }
+        ],
+        hint: [
+          { f: 340, d: 0.11, t: 0, v: 0.1 },
+          { f: 300, d: 0.15, t: 0.1, v: 0.1 }
+        ],
+        win: [
+          { f: 523.25, d: 0.12, t: 0, v: 0.15 },
+          { f: 659.25, d: 0.12, t: 0.11, v: 0.15 },
+          { f: 783.99, d: 0.12, t: 0.22, v: 0.15 },
+          { f: 1046.5, d: 0.28, t: 0.34, v: 0.18 }
+        ]
+      };
+      (notes[type] || notes.tap).forEach(n => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        gain.gain.setValueAtTime(n.v, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.02);
+      });
+    } catch (e) {}
+  }
+
+  function toggleSoundEffects() {
+    appState.sfxMuted = !appState.sfxMuted;
+    saveState();
+    updateSfxButton();
+    if (!appState.sfxMuted) {
+      playTone('tap');
+      showToast('Звуковые эффекты включены 🔊  ');
+    } else {
+      showToast('Звуковые эффекты выключены 🔇  ');
+    }
+  }
+
+  function updateSfxButton() {
+    const btn = document.getElementById('sfx-toggle-btn');
+    if (!btn) return;
+    btn.textContent = appState.sfxMuted ? '🔇  ' : '🔊  ';
+    btn.classList.toggle('muted', !!appState.sfxMuted);
+  }
+
+  function buildRound(cfg) {
+    const steps = [];
+    cfg.vocab.forEach((v, i) => {
+      steps.push({
+        type: 'intro',
+        points: 0,
+        label: `Этап 1 (${i + 1}/4) • Знакомство со словами`,
+        question: 'Запомни новое слово:',
+        word: v.w,
+        ruTranslation: v.ru,moji: v.e
+      });
+    });
+
+    cfg.listenOrder.forEach((targetIdx, i) => {
+      const target = cfg.vocab[targetIdx];
+      const order = cfg.listenLayouts[i];
+      steps.push({
+        type: 'choice',
+        imageOnly: true,
+        points: 5,
+        label: `Этап 2 (${i + 1}/4) • ${cfg.listenTag}`,
+        question: cfg.listenPrompts[i],
+        targetWord: target.w,
+        options: order.map(idx => ({
+          word: cfg.vocab[idx].w,
+          emoji: cfg.vocab[idx].e,
+          correct: idx === targetIdx
+        })),
+        hintMsg: target.hint,
+        successMsg: target.ok
+      });
+    });
+
+    cfg.dialogues.forEach((d, i) => {
+      steps.push({
+        type: 'choice',
+        textOnly: true,
+        points: 5,
+        label: `Этап 3 (${i + 1}/2) • ${d.tag}`,
+        question: d.q,
+        options: d.opts.map(o => ({ word: o.w, correct: !!o.c })),
+        hintMsg: d.hint,
+        successMsg: d.ok
+      });
+    });
+
+    cfg.builders.forEach((b, i) => {
+      steps.push({
+        type: 'builder',
+        points: 5,
+        label: `Этап 4 (${i + 1}/3) • Закрепляем тему «${cfg.shortTopic}»`,
+        question: `Собери из букв слово «${b.ru}» по-бурятски:`,
+        target: b.t,
+        letters: b.l,
+        specialChar: b.sp || '',
+        successMsg: b.ok
+      });
+    });
+
+    return {
+      id: cfg.id,
+      title: cfg.title,
+      desc: cfg.desc,
+      icon: cfg.icon,
+      summaryText: cfg.summaryText,
+      vocabList: cfg.vocab.map(v => ({ buryat: v.w, ru: v.ru, icon: v.e })),
+      extraPhrases: cfg.extraPhrases || [],
+      steps
+    };
+  }
+
+  const lessonsData = [
+    buildRound({
+      id: 0,
+      title: "1. Бүлэ (Семья)",
+      shortTopic: "Бүлэ (Семья)",
+      desc: "Члены семьи (эжы, аба, хүгшэн эжы, хүгшэн аба), приветствие и прощание",
+      icon: "👨‍👩‍👧‍👦  ",
+      listenTag: "Выбор картинки",
+      summaryText: "Ты познакомился со всеми членами семьи, нашёл их на картинках без подсказок, научился здороваться и прощаться и собрал слова в конструкторе!",
+      vocab: [
+        { w: 'Хүгшэн эжы', ru: 'Бабушка', e: '👵  ', hint: 'Подсказка: «Хүгшэн эжы» — это бабушка!', ok: 'Бэрхэ! Верно, это Хүгшэн эжы — бабушка' },
+        { w: 'Хүгшэн аба', ru: 'Дедушка', e: '👴  ', hint: '«Хүгшэн аба» — это дедушка!', ok: 'Молодец! Хүгшэн аба — дедушка' },
+        { w: 'Эжы', ru: 'Мама', e: '👩  ', hint: '«Эжы» — это мама!', ok: 'Һайн даа! Ты запомнил всех четырёх родных' },
+        { w: 'Аба', ru: 'Папа', e: '👨  ', hint: 'Подсказка: «Аба» — это папа!', ok: 'Точно! Аба — папа' }
+      ],
+      extraPhrases: [
+        { buryat: 'Бүлэ', ru: 'Семья', icon: '👨‍👩‍👧‍👦  ' },
+        { buryat: 'Сайн байна!', ru: 'Здравствуйте!', icon: '🤝  ' },
+        { buryat: 'Баяртай!', ru: 'До свидания!', icon: '👋  ' }
+      ],
+      listenOrder: [0, 3, 1, 2],
+      listenLayouts: [[0, 1, 2, 3], [2, 3, 0, 1], [3, 0, 1, 2], [1, 2, 3, 0]],
+      listenPrompts: [
+        'Прочитай слово и нажми на нужную картинку:',
+        'А теперь найди на картинке «Аба»:',
+        'Выбери картинку для слова «Хүгшэн аба»:',
+        'И четвёртое слово — найди «Эжы»:'
+      ],
+      dialogues: [
+        {
+          tag: 'Диалог в юрте',
+          q: 'Ты зашёл в юрту к старшим. Как вежливо поздороваться?',
+          opts: [{ w: 'Баяртай!' }, { w: 'Сайн байна!', c: true }],
+          hint: '«Баяртай» говорят при прощании, а при встрече улыбаются и говорят «Сайн байна!»',
+          ok: 'Отлично! Сайн байна! — Здравствуйте!'
+        },
+        {
+          tag: 'Диалог в юрте',
+          q: 'Пора отправляться дальше в путь. Как вежливо попрощаться с родными?',
+          opts: [{ w: 'Баяртай!', c: true }, { w: 'Сайн байна!' }],
+          hint: 'Когда мы уходим и прощаемся, говорим «Баяртай!»',
+          ok: 'Бэрхэ! Баяртай! — До свидания!'
+        }
+      ],
+      builders: [
+        { ru: 'мама', t: ['Э', 'Ж', 'Ы'], l: ['Ж', 'Ы', 'Э'], ok: 'Супер! ЭЖЫ — мама' },
+        { ru: 'папа', t: ['А', 'Б', 'А'], l: ['Б', 'А', 'А'], ok: 'Отлично! АБА — папа' }, ru: 'семья', t: ['Б', 'Ү', 'Л', 'Э'], l: ['Л', 'Ү', 'Э', 'Б'], sp: 'Ү', ok: 'Һайн даа! БҮЛЭ — дружная семья!' }
+      ]
+    }),
+    buildRound({
+      id: 1,
+      title: "2. Гэр (Дом)",
+      shortTopic: "Гэр (Дом)",
+      desc: "Домашние слова: гэр (дом), үүдэн (дверь), сонхо (окно), гуламта (очаг)",
+      icon: "🏠  ",
+      listenTag: "Выбор картинки",
+      summaryText: "Ты изучил домашние слова, нашёл дом, дверь, окно и очаг без подсказок и собрал слова в конструкторе!",
+      vocab: [
+        { w: 'Гэр', ru: 'Дом', e: '🏠  ', hint: 'Подсказка: «Гэр» — это тёплый дом!', ok: 'Бэрхэ! Верно, это Гэр — дом' },
+        { w: 'Үүдэн', ru: 'Дверь', e: '🚪  ', hint: 'Подсказка: «Үүдэн» — это входная дверь!', ok: 'Точно! Үүдэн — дверь' },
+        { w: 'Сонхо', ru: 'Окно', e: '🪟  ', hint: '«Сонхо» — светлое окно в комнате!', ok: 'Молодец! Сонхо — окно' },
+        { w: 'Гуламта', ru: 'Очаг', e: '🔥  ', hint: '«Гуламта» — это домашний очаг!', ok: 'Һайн даа! Гуламта — очаг!' }
+      ],
+      extraPhrases: [
+        { buryat: 'Орогты!', ru: 'Заходите!', icon: '🚪  ' },
+        { buryat: 'Һуугты!', ru: 'Садитесь!', icon: '🪑  ' }
+      ],
+      listenOrder: [0, 1, 2, 3],
+      listenLayouts: [[1, 0, 2, 3], [1, 0, 3, 2], [3, 0, 2, 1], [2, 1, 0, 3]],
+      listenPrompts: [
+        'Прочитай слово и нажми на нужную картинку:',
+        'А теперь найди на картинке «Үүдэн»:',
+        'Выбери картинку для слова «Сонхо»:',
+        'И четвёртое слово — найди «Гуламта»:'
+      ],
+      dialogues: [
+        {
+          tag: 'Встречаем гостей дома',
+          q: 'К вам домой пришли гости. Как пригласить их войти по-бурятски?',
+          opts: [{ w: 'Һуугты!' }, { w: 'Орогты!', c: true }],
+          hint: '«Һуугты!» значит «Садитесь!», а когда приглашают гостей войти в дом, говорят «Орогты!»',
+          ok: 'Отлично! Орогты! — Заходите!'
+        },
+        {
+          tag: 'Домашний уют',
+          q: 'Вся семья собралась у тёплого домашнего очага. Выбери слово «очаг»:',
+          opts: [{ w: 'Гуламта', c: true }, { w: 'Үүдэн' }],
+          hint: '«Үүдэн» — это дверь, а домашний очаг — «Гуламта»!',
+          ok: 'Бэрхэ! Гуламта — очаг!'
+        }
+      ],
+      builders: [
+        { ru: 'дом', t: ['Г', 'Э', 'Р'], l: ['Р', 'Г', 'Э'], ok: 'Супер! ГЭР — дом' },
+        { ru: 'окно', t: ['С', 'О', 'Н', 'Х', 'О'], l: ['Н', 'О', 'С', 'О', 'Х'], ok: 'Отлично! СОНХО — окно' },
+        { ru: 'дверь', t: ['Ү', 'Ү', 'Д', 'Э', 'Н'], l: ['Д', 'Ү', 'Н', 'Ү', 'Э'], sp: 'Ү', ok: 'Һайн даа! ҮҮДЭН — дверь!' }
+      ]
+    }),
+    buildRound({
+      id: 2,
+      title: "3. Эдеэн (Еда)",
+      shortTopic: "Эдеэн (Еда)",
+      desc: "Продукты и угощения: мяхан (мясо), һүн (молоко), тоһон (масло), алим (яблоко)",
+      icon: "🍎  ",
+      listenTag: "Выбор картинки",
+      summaryText: "Ты изучил названия продуктов, нашёл мясо, молоко, масло и яблоко без подсказок и собрал слова в конструкторе!",
+      vocab: [
+        { w: 'Мяхан', ru: 'Мясо', e: '🍖  ', hint: 'Подсказка: «Мяхан» — это мясо!', ok: 'Бэрхэ! Верно, это Мяхан — мясо' },
+        { w: 'Һүн', ru: 'Молоко', e: '🥛  ', hint: 'Подсказка: «Һүн» — это свежее молоко!', ok: 'Точно! Һүн — молоко' },
+        { w: 'Тоһон', ru: 'Масло', e: '🧈  ', hint: '«Тоһон» — это сливочное масло!', ok: 'Молодец! Тоһон — масло' },
+        { w: 'Алим', ru: 'Яблоко', e: '🍎  ', hint: '«Алим» — это сладкое яблоко!', ok: 'Һайн даа! Алим — яблоко!' }
+      ],
+      extraPhrases: [
+        { buryat: 'Амтатай!', ru: 'Вкусно!', icon: '😋  ' },
+        { buryat: 'Халуун!', ru: 'Горячий!', icon: '♨️  ' }
+      ],
+      listenOrder: [0, 1, 2, 3],
+      listenLayouts: [[1, 0, 2, 3], [1, 0, 3, 2], [3, 0, 2, 1], [2, 1, 0, 3]],
+      listenPrompts: [
+        'Прочитай слово и нажми на нужную картинку:',
+        'А теперь найди на картинке «Һүн»:',
+        'Выбери картинку для слова «Тоһон»:',
+        'И четвёртое слово — найди «Алим»:'
+      ],
+      dialogues: [
+        {
+          tag: 'За обедом',q: 'Обед получился очень вкусным! Как сказать по-бурятски «Вкусно!»?',
+          opts: [{ w: 'Халуун!' }, { w: 'Амтатай!', c: true }],
+          hint: '«Халуун!» значит «Горячий!», а про вкусную еду говорят «Амтатай!»',
+          ok: 'Отлично! Амтатай! — Вкусно!'
+        },
+        {
+          tag: 'Утренний завтрак',
+          q: 'Бабушка налила в кружку свежее белое молоко. Выбери слово «молоко»:',
+          opts: [{ w: 'Һүн', c: true }, { w: 'Тоһон' }],
+          hint: '«Тоһон» — это масло, а молоко — «Һүн»!',
+          ok: 'Бэрхэ! Һүн — молоко!'
+        }
+      ],
+      builders: [
+        { ru: 'молоко', t: ['Һ', 'Ү', 'Н'], l: ['Ү', 'Н', 'Һ'], sp: 'Һ', ok: 'Супер! ҺҮН — молоко' },
+        { ru: 'яблоко', t: ['А', 'Л', 'И', 'М'], l: ['И', 'М', 'А', 'Л'], ok: 'Отлично! АЛИМ — яблоко' },
+        { ru: 'масло', t: ['Т', 'О', 'Һ', 'О', 'Н'], l: ['Һ', 'О', 'Н', 'Т', 'О'], sp: 'Һ', ok: 'Һайн даа! ТОҺОН — масло!' }
+      ]
+    }),
+    buildRound({
+      id: 3,
+      title: "4. Һургуули (Школа)",
+      shortTopic: "Һургуули (Школа)",
+      desc: "Школьные слова: багша, ном (книга), дэбтэр (тетрадь), үзэг (буква)",
+      icon: "🏫  ",
+      listenTag: "Выбор картинки",
+      summaryText: "Ты изучил школьные слова, нашёл учителя, книгу, тетрадь и букву без подсказок и собрал слова в конструкторе!",
+      vocab: [
+        { w: 'Багша', ru: 'Учитель', e: '👩‍🏫  ', hint: 'Подсказка: «Багша» — это учитель в школе!', ok: 'Бэрхэ! Верно, это Багша — учитель' },
+        { w: 'Ном', ru: 'Книга', e: BOOK_SVG, hint: 'Подсказка: «Ном» — это раскрытая книга с закладкой!', ok: 'Точно! Ном — книга' },
+        { w: 'Дэбтэр', ru: 'Тетрадь', e: NOTEBOOK_SVG, hint: '«Дэбтэр» — это зелёная тетрадь на пружинке с карандашом!', ok: 'Молодец! Дэбтэр — тетрадь' },
+        { w: 'Үзэг', ru: 'Буква', e: LETTER_AA_SVG, hint: '«Үзэг» — это буква алфавита (заглавная и строчная «Аа»)!', ok: 'Һайн даа! Үзэг — буква!' }
+      ],
+      extraPhrases: [
+        { buryat: 'Хэшээл эхилбэ!', ru: 'Урок начался!', icon: '🔔  ' },
+        { buryat: 'Хэшээл дүүрэбэ!', ru: 'Урок закончился!', icon: '🏁  ' },
+        { buryat: 'Үглөөнэй мэндэ!', ru: 'Доброе утро!', icon: '🌅  ' }
+      ],
+      listenOrder: [0, 1, 2, 3],
+      listenLayouts: [[1, 0, 2, 3], [1, 0, 3, 2], [3, 1, 2, 0], [2, 0, 1, 3]],
+      listenPrompts: [
+        'Прочитай слово и нажми на нужную картинку:',
+        'А теперь найди на картинке «Ном»:',
+        'Выбери картинку для слова «Дэбтэр»:',
+        'И четвёртое слово — найди «Үзэг»:'
+      ],
+      dialogues: [
+        {
+          tag: 'В классе',
+          q: 'Прозвенел звонок на занятие. Как сказать по-бурятски «Урок начался!»?',
+          opts: [{ w: 'Хэшээл дүүрэбэ!' }, { w: 'Хэшээл эхилбэ!', c: true }],
+          hint: '«Хэшээл дүүрэбэ!» значит «Урок закончился!», а «Урок начался!» звучит как «Хэшээл эхилбэ!»',
+          ok: 'Отлично! Хэшээл эхилбэ! — Урок начался!'
+        },
+        {
+          tag: 'Вежливость в школе',
+          q: 'Учитель похвалил тебя за правильный ответ у доски. Что ты ответишь?',
+          opts: [{ w: 'Баярлаа!', c: true }, { w: 'Үглөөнэй мэндэ!' }],
+          hint: 'Когда мы благодарим учителя за похвалу, говорим «Баярлаа!»',
+          ok: 'Бэрхэ! Баярлаа! — Спасибо!'
+        }
+      ],
+      builders: [
+        { ru: 'книга', t: ['Н', 'О', 'М'], l: ['М', 'Н', 'О'], ok: 'Супер! НОМ — книга' },
+        { ru: 'буква', t: ['Ү', 'З', 'Э', 'Г'], l: ['Э', 'Г', 'Ү', 'З'], sp: 'Ү', ok: 'Отлично! ҮЗЭГ — буква' },
+        { ru: 'учитель', t: ['Б', 'А', 'Г', 'Ш', 'А'], l: ['Ш', 'А', 'Г', 'Б', 'А'], ok: 'Һайн даа! БАГША — учитель!' }
+      ]
+    }),
+    buildRound({
+      id: 4,
+      title: "5. Сагаалган (Праздник)",
+      shortTopic: "Сагаалган",
+      desc: "Угощения и поздравления: бууза, талхан, сай, Сагаан һараар!",
+      icon: BUUZA_SVG,
+      listenTag: "Выбор картинки",
+      summaryText: "Ты изучил праздничные угощения, нашёл их на картинках без подсказок и собрал слова в конструкторе!",
+      vocab: [{ w: 'Бууза', ru: 'Буузы (традиционное блюдо)', e: BUUZA_SVG, hint: 'Подсказка: «Бууза» — круглое сочное блюдо со складочками!', ok: 'Бэрхэ! Верно, это Бууза' },
+        { w: 'Талхан', ru: 'Хлеб', e: '🍞  ', hint: 'Подсказка: «Талхан» — это свежий хлеб!', ok: 'Точно! Талхан — хлеб' },
+        { w: 'Сай', ru: 'Чай с молоком', e: BURYAT_TEA_SVG, hint: '«Сай» — горячий ароматный чай с молоком в пиале!', ok: 'Молодец! Сай — чай' },
+        { w: 'Уһан', ru: 'Вода', e: '💧  ', hint: '«Уһан» — чистая вода!', ok: 'Һайн даа! Ты собрал весь праздничный стол' }
+      ],
+      extraPhrases: [
+        { buryat: 'Сагаан һараар!', ru: 'С Белым месяцем!', icon: '🌙  ' },
+        { buryat: 'Баярлаа!', ru: 'Спасибо!', icon: '🙏  ' }
+      ],
+      listenOrder: [0, 1, 2, 3],
+      listenLayouts: [[0, 1, 2, 3], [2, 1, 0, 3], [1, 3, 2, 0], [0, 2, 1, 3]],
+      listenPrompts: [
+        'Прочитай слово и нажми на нужную картинку:',
+        'А теперь найди на картинке «Талхан»:',
+        'Выбери картинку для слова «Сай»:',
+        'И четвёртое слово — найди «Уһан»:'
+      ],
+      dialogues: [
+        {
+          tag: 'Праздничные слова',
+          q: 'Наступил праздник Белого месяца. Как поздравить родных и друзей?',
+          opts: [{ w: 'Үглөөнэй мэндэ!' }, { w: 'Сагаан һараар!', c: true }],
+          hint: '«Үглөөнэй мэндэ!» — «Доброе утро!», а с Белым месяцем поздравляют словами «Сагаан һараар!»',
+          ok: 'Отлично! Сагаан һараар! — С Белым месяцем!'
+        },
+        {
+          tag: 'Вежливость в гостях',
+          q: 'Бабушка угостила тебя горячими буузами и чаем. Как поблагодарить её?',
+          opts: [{ w: 'Баярлаа!', c: true }, { w: 'Баяртай!' }],
+          hint: '«Баяртай!» говорят при прощании, а когда благодарят за угощение — говорят «Баярлаа!»',
+          ok: 'Бэрхэ! Баярлаа! — Спасибо!'
+        }
+      ],
+      builders: [
+        { ru: 'чай', t: ['С', 'А', 'Й'], l: ['Й', 'С', 'А'], ok: 'Супер! САЙ — чай' },
+        { ru: 'буузы', t: ['Б', 'У', 'У', 'З', 'А'], l: ['З', 'У', 'А', 'Б', 'У'], ok: 'Отлично! БУУЗА — праздничное угощение' },
+        { ru: 'хлеб', t: ['Т', 'А', 'Л', 'Х', 'А', 'Н'], l: ['Х', 'А', 'Н', 'Т', 'Л', 'А'], ok: 'Һайн даа! ТАЛХАН — свежий хлеб!' }
+      ]
+    }),
+    buildRound({
+      id: 5,
+      title: "6. Аяншалга (Путешествие)",
+      shortTopic: "Аяншалга (Путешествие)",
+      desc: "Слова в дорогу: харгы (дорога), морин (конь), хада (гора), нютаг (родной край)",
+      icon: "🧭  ",
+      listenTag: "Выбор картинки",
+      summaryText: "Ты изучил слова для путешествия, нашёл дорогу, коня, гору и родной край без подсказок и собрал слова в конструкторе!",
+      vocab: [
+        { w: 'Харгы', ru: 'Дорога', e: '🛣️  ', hint: 'Подсказка: «Харгы» — это дорога, путь!', ok: 'Бэрхэ! Верно, это Харгы — дорога' },
+        { w: 'Морин', ru: 'Конь', e: '🐎  ', hint: 'Подсказка: «Морин» — это верный степной конь!', ok: 'Точно! Морин — конь' },
+        { w: 'Хада', ru: 'Гора', e: '⛰️  ', hint: '«Хада» — это высокая гора!', ok: 'Молодец! Хада — гора' },
+        { w: 'Нютаг', ru: 'Родной край', e: '🏞️  ', hint: '«Нютаг» — это любимый родной край!', ok: 'Һайн даа! Нютаг — родной край!' }
+      ],
+      extraPhrases: [
+        { buryat: 'Һайн ябаарай!', ru: 'Счастливого пути!', icon: '🧭  ' },
+        { buryat: 'Урагшаа!', ru: 'Вперёд!', icon: '🚩  ' }
+      ],
+      listenOrder: [0, 1, 2, 3],
+      listenLayouts: [[1, 0, 2, 3], [1, 0, 3, 2], [3, 0, 2, 1], [2, 1, 0, 3]],
+      listenPrompts: [
+        'Прочитай слово и нажми на нужную картинку:',
+        'А теперь найди на картинке «Морин»:',
+        'Выбери картинку для слова «Хада»:',
+        'И четвёртое слово — найди «Нютаг»:'
+      ],
+      dialogues: [
+        {
+          tag: 'Пожелание в дорогу',
+          q: 'Друг отправляется в дальнюю поездку. Как пожелать ему счастливого пути?',
+          opts: [{ w: 'Сайн байна!' }, { w: 'Һайн ябаарай!', c: true }],
+          hint: '«Сайн байна!» — это «Здравствуйте!», а «Һайн ябаарай!» значит «Счастливого пути!»',ok: 'Отлично! Һайн ябаарай! — Счастливого пути!'
+        },
+        {
+          tag: 'В путь по Бурятии',
+          q: 'Карта Бурятии ведёт нас к Байкалу! Как воскликнуть «Вперёд!» вместе с овечкой Буряадай?',
+          opts: [{ w: 'Урагшаа!', c: true }, { w: 'Баярлаа!' }],
+          hint: '«Баярлаа!» — это «Спасибо!», а призыв «Вперёд!» звучит как «Урагшаа!»',
+          ok: 'Бэрхэ! Урагшаа! — Вперёд!'
+        }
+      ],
+      builders: [
+        { ru: 'гора', t: ['Х', 'А', 'Д', 'А'], l: ['Д', 'А', 'Х', 'А'], ok: 'Супер! ХАДА — гора' },
+        { ru: 'родной край', t: ['Н', 'Ю', 'Т', 'А', 'Г'], l: ['Т', 'А', 'Г', 'Н', 'Ю'], ok: 'Отлично! НЮТАГ — родной край' },
+        { ru: 'дорога', t: ['Х', 'А', 'Р', 'Г', 'Ы'], l: ['Р', 'Г', 'Ы', 'Х', 'А'], ok: 'Һайн даа! ХАРГЫ — дорога!' }
+      ]
+    }),
+    buildRound({
+      id: 6,
+      title: "7. Байгал Далай (Озеро Байкал)",
+      shortTopic: "Природа",
+      desc: "Природа и животные: хаб загаһан, шоно, баабгай, хонин, уһан, гал",
+      icon: "🌊  ",
+      listenTag: "Выбор картинки",
+      summaryText: "Поздравляем! Ты прошёл все 7 остановок на карте Бурятии, изучил базовые слова за 7 дней и познакомился с обитателями Байкала!",
+      vocab: [
+        { w: 'Хаб загаһан', ru: 'Байкальская нерпа', e: '🦭  ', hint: 'Подсказка: «Хаб загаһан» — это байкальская нерпа!', ok: 'Бэрхэ! Верно, это Хаб загаһан — нерпа' },
+        { w: 'Шоно', ru: 'Волк', e: '🐺  ', hint: 'Подсказка: «Шоно» — это серый волк!', ok: 'Точно! Шоно — волк' },
+        { w: 'Баабгай', ru: 'Медведь', e: '🐻  ', hint: '«Баабгай» — большой бурый медведь!', ok: 'Молодец! Баабгай — медведь' },
+        { w: 'Хонин', ru: 'Овечка', e: '🐑  ', hint: '«Хонин» — это овечка!', ok: 'Һайн даа! Ты запомнил всех четырёх зверей' }
+      ],
+      extraPhrases: [
+        { buryat: 'Уһан', ru: 'Вода', icon: '💧  ' },
+        { buryat: 'Гал', ru: 'Огонь', icon: '🔥  ' }
+      ],
+      listenOrder: [0, 1, 2, 3],
+      listenLayouts: [[1, 0, 2, 3], [1, 0, 3, 2], [3, 1, 2, 0], [2, 0, 1, 3]],
+      listenPrompts: [
+        'Прочитай слово и нажми на нужную картинку:',
+        'А теперь найди на картинке «Шоно»:',
+        'Выбери картинку для слова «Баабгай»:',
+        'И четвёртое слово — найди «Хонин»:'
+      ],
+      dialogues: [
+        {
+          tag: 'На берегу Байкала',
+          q: 'Мы подошли к чистому озеру. Как по-бурятски будет «вода»?',
+          opts: [{ w: 'Гал' }, { w: 'Уһан', c: true }],
+          hint: '«Гал» — это огонь, а чистая байкальская вода — «Уһан»!',
+          ok: 'Отлично! Уһан — вода'
+        },
+        {
+          tag: 'Вечерний привал',
+          q: 'Стало прохладно, пора согреться у очага. Выбери слово «огонь»:',
+          opts: [{ w: 'Гал', c: true }, { w: 'Уһан' }],
+          hint: '«Уһан» — вода, а тёплый огонь в очаге — «Гал»!',
+          ok: 'Бэрхэ! Гал — огонь'
+        }
+      ],
+      builders: [
+        { ru: 'огонь', t: ['Г', 'А', 'Л'], l: ['Л', 'Г', 'А'], ok: 'Супер! ГАЛ — огонь' },
+        { ru: 'вода', t: ['У', 'Һ', 'А', 'Н'], l: ['А', 'Һ', 'Н', 'У'], sp: 'Һ', ok: 'Отлично! УҺАН — вода' },
+        { ru: 'волк', t: ['Ш', 'О', 'Н', 'О'], l: ['Н', 'О', 'Ш', 'О'], ok: 'Һайн даа! ШОНО — волк' }
+      ]
+    })
+  ];
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return { stars: 0, streak: 1, completedLessons: [], earnedStepKeys: [], sfxMuted: false, ...parsed, earnedStepKeys: Array.isArray(parsed.earnedStepKeys) ? parsed.earnedStepKeys : [] };
+      }
+    } catch (e) {}
+    return { stars: 0, streak: 1, completedLessons: [], earnedStepKeys: [], sfxMuted: false };
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+  }
+
+  function awardStepPoints(lessonIdx, stepIdx, points) {
+    if (!points || points <= 0) return false;
+    const stepKey = `${lessonIdx}_${stepIdx}`;
+    if (!appState.earnedStepKeys.includes(stepKey)) {appState.earnedStepKeys.push(stepKey);
+      appState.stars += points;
+      saveState();
+      updateStats();
+      return true;
+    }
+    return false;
+  }
+
+  function fallbackMascotSvg(el, mode) {
+    if (el && el.parentElement) {
+      el.parentElement.innerHTML = mode === 'head' ? SHEEP_HEAD_SVG : SHEEP_FULL_SVG;
+    }
+  }
+
+  function getMascotMarkup(mode = 'full') {
+    return `<img src="${MASCOT_ASSET_PATH}" alt="Овечка Буряадай" onerror="fallbackMascotSvg(this, '${mode}')" />`;
+  }
+
+  function renderAllMascots() {
+    document.querySelectorAll('[data-mascot="full"]').forEach(el => { el.innerHTML = getMascotMarkup('full'); });
+    document.querySelectorAll('[data-mascot="head"]').forEach(el => { el.innerHTML = getMascotMarkup('head'); });
+  }
+
+  function resetProgress() {
+    playTone('tap');
+    const keepMuted = !!appState.sfxMuted;
+    appState = { stars: 0, streak: 1, completedLessons: [], earnedStepKeys: [], sfxMuted: keepMuted };
+    saveState(); updateStats(); renderMap(); renderDictionary();
+    showToast('Прогресс и звёздочки сброшены — можно начать заново!');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  function updateStats() {
+    document.getElementById('stars-count').textContent = appState.stars;
+    document.getElementById('streak-count').textContent = appState.streak + ' дн.';
+  }
+
+  function getLessonEarnedStars(lessonIdx) {
+    return lessonsData[lessonIdx].steps.reduce((sum, st, sIdx) => sum + (appState.earnedStepKeys.includes(`${lessonIdx}_${sIdx}`) ? (st.points || 0) : 0), 0);
+  }
+
+  function getLessonMaxStars(lessonIdx) {
+    return lessonsData[lessonIdx].steps.reduce((acc, st) => acc + (st.points || 0), 0);
+  }
+
+  function getTotalMaxStars() {
+    return lessonsData.reduce((total, _, idx) => total + getLessonMaxStars(idx), 0);
+  }
+
+  function renderMap() {
+    const list = document.getElementById('map-list');
+    list.innerHTML = lessonsData.map((lesson, idx) => {
+      const isCompleted = appState.completedLessons.includes(idx);
+      const isUnlocked = TEST_UNLOCK_ALL_ROUNDS || idx === 0 || appState.completedLessons.includes(idx - 1) || isCompleted;
+      const earned = getLessonEarnedStars(idx);
+      const maxPts = getLessonMaxStars(idx);
+      let cardClass = 'locked';
+      let btnHtml = `<button class="btn btn-outline" onclick="playTone('hint'); showToast('Сначала пройди предыдущую остановку!')">🔒  </button>`;
+      if (isCompleted) {
+        cardClass = 'completed';
+        btnHtml = `<button class="btn btn-emerald" onclick="startLesson(${idx})">Повторить ✓</button>`;
+      } else if (isUnlocked) {
+        cardClass = 'unlocked';
+        btnHtml = `<button class="btn btn-primary" onclick="startLesson(${idx})">Играть</button>`;
+      }
+      return `
+        <div class="location-card ${cardClass}">
+          <div class="loc-info">
+            <div class="loc-icon">${lesson.icon}</div>
+            <div>
+              <div class="loc-title">${lesson.title}</div>
+              <div class="loc-desc">${lesson.desc}</div>
+              <div style="font-size:0.75rem; font-weight:800; color:var(--sky); margin-top:4px;">Звёзды: ${earned} из ${maxPts} ⭐  </div>
+            </div>
+          </div>
+          ${btnHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderDictionary() {
+    const query = (document.getElementById('dict-search-input')?.value || '').trim().toLowerCase();
+    const listEl = document.getElementById('dictionary-list');
+    const subEl = document.getElementById('dict-stats-sub');
+
+    let totalWords = 0;
+    let learnedWords = 0;
+    let html = '';
+
+    lessonsData.forEach((lesson, idx) => {
+      const isLessonCompleted = appState.completedLessons.includes(idx);
+      const allRoundItems = [...lesson.vocabList, ...lesson.extraPhrases];const filteredItems = allRoundItems.filter(item =>
+        !query ||
+        item.buryat.toLowerCase().includes(query) ||
+        item.ru.toLowerCase().includes(query)
+      );
+
+      totalWords += allRoundItems.length;
+      if (isLessonCompleted) learnedWords += allRoundItems.length;
+
+      if (filteredItems.length > 0) {
+        html += `<div class="dict-group-title">${lesson.title}</div>`;
+        html += filteredItems.map(item => `
+          <div class="dict-word-card ${isLessonCompleted ? 'learned' : ''}">
+            <div class="dict-left">
+              <div class="dict-icon">${item.icon}</div>
+              <div>
+                <div class="dict-buryat">${item.buryat}</div>
+                <div class="dict-ru">${item.ru}</div>
+              </div>
+            </div>
+            ${isLessonCompleted ? '<span class="dict-badge done">Изучено ✓</span>' : ''}
+          </div>
+        `).join('');
+      }
+    });
+
+    if (!html) {
+      html = `<div style="text-align:center; padding:24px 12px; color:var(--muted); font-weight:700;">По запросу «${query}» ничего не найдено</div>`;
+    }
+
+    subEl.textContent = `Изучено слов и фраз: ${learnedWords} из ${totalWords}`;
+    listEl.innerHTML = html;
+  }
+
+  function cancelLesson() { playTone('tap'); switchTab('map'); }
+
+  function switchTab(tab, silent = false) {
+    if (!silent) playTone('tap');
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (tab === 'map') { renderMap(); document.getElementById('screen-map').classList.add('active'); document.getElementById('nav-map').classList.add('active'); }
+    else if (tab === 'dictionary') { renderDictionary(); document.getElementById('screen-dictionary').classList.add('active'); document.getElementById('nav-dictionary').classList.add('active'); }
+    else if (tab === 'lesson') { document.getElementById('screen-lesson').classList.add('active'); }
+  }
+
+  function startLesson(lessonIdx) {
+    playTone('tap');
+    activeLessonIndex = lessonIdx;
+    currentStepIndex = 0;
+    switchTab('lesson', true);
+    renderStep();
+  }
+
+  function confirmIntroCard() {
+    playTone('tap');
+    nextStep(true);
+  }
+
+  function renderStep() {
+    isStepSolved = false;
+    const lesson = lessonsData[activeLessonIndex];
+    const step = lesson.steps[currentStepIndex];
+    const container = document.getElementById('lesson-container');
+    const feedback = document.getElementById('feedback-banner');
+    const nextBtn = document.getElementById('next-step-btn');
+
+    feedback.className = 'feedback-banner'; feedback.innerHTML = '';
+    nextBtn.style.display = 'none';
+    nextBtn.textContent = currentStepIndex === lesson.steps.length - 1 ? 'Завершить урок 🎉' : 'Дальше ➔';
+    document.getElementById('lesson-progress').style.width = (((currentStepIndex + 1) / lesson.steps.length) * 100) + '%';
+
+    if (step.type === 'intro') {
+      container.innerHTML = `
+        <div class="task-box">
+          <div class="task-label">${step.label}</div>
+          <div class="task-question">${step.question}</div>
+          <div class="intro-card">
+            <div class="intro-visual">${step.emoji}</div>
+            <div class="intro-word-row">
+              <span class="intro-word">${step.word}</span>
+            </div>
+            <div class="intro-ru-translation">${step.ruTranslation}</div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="confirmIntroCard()">Запомнил! ➔</button>
+        </div>
+      `;
+    } else if (step.type === 'choice') {
+      const targetWordBlock = step.targetWord ? `
+        <div class="word-prompt-bar">
+          <div class="word-prompt-text">${step.targetWord}</div>
+        </div>
+      ` : '';
+      const cardTypeClass = step.imageOnly ? 'image-only' : (step.textOnly ? 'text-only' : '');
+      container.innerHTML = `
+        <div class="task-box"><div class="task-label">${step.label}</div>
+          <div class="task-question">${step.question}</div>
+          ${targetWordBlock}
+          <div class="options-grid">
+            ${step.options.map((opt, idx) => `
+              <div class="option-card ${cardTypeClass}" id="opt-${idx}" onclick="handleChoice(${idx})">
+                ${step.textOnly ? '' : `<div class="option-emoji">${opt.emoji || ''}</div>`}
+                ${step.imageOnly ? '' : `<div class="option-word">${opt.word}</div>`}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    } else if (step.type === 'builder') {
+      builtWord = [];
+      container.innerHTML = `
+        <div class="task-box">
+          <div class="task-label">${step.label}</div>
+          <div class="task-question">${step.question}</div>
+          <div class="word-slots" id="word-slots">${step.target.map(() => `<div class="slot-tile"></div>`).join('')}</div>
+          <div class="letter-bank" id="letter-bank">
+            ${step.letters.map((char, idx) => `<button class="letter-btn ${char === step.specialChar ? 'special-letter' : ''}" id="lbtn-${idx}" onclick="pickLetter('${char}', ${idx})">${char}</button>`).join('')}
+          </div>
+          <div style="text-align:center;"><button class="btn btn-outline" style="padding:8px 14px; font-size:0.84rem;" onclick="resetBuilderLetters()">↺ Сбросить буквы</button></div>
+        </div>
+      `;
+    }
+  }
+
+  function showFeedback(type, text) {
+    const feedback = document.getElementById('feedback-banner');
+    feedback.className = `feedback-banner show ${type}`;
+    feedback.innerHTML = `<div class="feedback-avatar">${getMascotMarkup('head')}</div><span>${text}</span>`;
+  }
+
+  function handleChoice(idx) {
+    if (isStepSolved) return;
+    const step = lessonsData[activeLessonIndex].steps[currentStepIndex];
+    const opt = step.options[idx];
+    const card = document.getElementById(`opt-${idx}`);
+    const nextBtn = document.getElementById('next-step-btn');
+    if (opt.correct) {
+      isStepSolved = true; card.classList.add('correct');
+      playTone('success');
+      const pts = step.points || 5;
+      const isNewPoints = awardStepPoints(activeLessonIndex, currentStepIndex, pts);
+      showFeedback('success', step.successMsg + (isNewPoints ? ` (+${pts} ⭐  )` : ` (повтор ✓)`));
+      nextBtn.style.display = 'inline-flex';
+    } else {
+      playTone('hint');
+      card.classList.add('gentle-retry'); showFeedback('hint', step.hintMsg);
+    }
+  }
+
+  function resetBuilderLetters() {
+    if (isStepSolved) return;
+    playTone('tap');
+    builtWord = [];
+    document.querySelectorAll('#word-slots .slot-tile').forEach(slot => { slot.textContent = ''; slot.classList.remove('filled'); });
+    document.querySelectorAll('#letter-bank .letter-btn').forEach(btn => { btn.disabled = false; });
+    document.getElementById('feedback-banner').className = 'feedback-banner';
+  }
+
+  function pickLetter(char, btnIdx) {
+    if (isStepSolved) return;
+    const step = lessonsData[activeLessonIndex].steps[currentStepIndex];
+    if (builtWord.length >= step.target.length) return;
+    playTone('tap');
+    builtWord.push(char);
+    document.getElementById(`lbtn-${btnIdx}`).disabled = true;
+    const slots = document.querySelectorAll('#word-slots .slot-tile');
+    slots[builtWord.length - 1].textContent = char;
+    slots[builtWord.length - 1].classList.add('filled');
+    if (builtWord.length === step.target.length) {
+      const nextBtn = document.getElementById('next-step-btn');
+      if (builtWord.join('') === step.target.join('')) {
+        isStepSolved = true;
+        playTone('success');
+        const pts = step.points || 5;
+        const isNewPoints = awardStepPoints(activeLessonIndex, currentStepIndex, pts);
+        showFeedback('success', step.successMsg + (isNewPoints ? ` (+${pts} ⭐  )` : ` (повтор ✓)`));
+        nextBtn.style.display = 'inline-flex';
+      } else {
+        playTone('hint');showFeedback('hint', 'Не совсем так! Нажми «Сбросить буквы» и попробуй собрать слово ещё раз.');
       }
     }
   }
@@ -28,9 +1286,9 @@ showFeedback('hint', 'Не совсем так! Нажми «Сбросить б
         <div class="task-question" style="font-size:1.25rem;">Һайн даа! Остановка пройдена!</div>
         <p style="color:var(--muted); font-weight:700; font-size:0.9rem; line-height:1.4;">${lesson.summaryText}</p>
         <div style="display:flex; gap:8px; margin:4px 0; flex-wrap:wrap; justify-content:center;">
-          <span class="stat-pill stat-stars">За урок: ${getLessonEarnedStars(activeLessonIndex)} из ${getLessonMaxStars(activeLessonIndex)} ⭐</span>
-          <span class="stat-pill stat-stars">Всего: ${appState.stars} из ${getTotalMaxStars()} ⭐</span>
-          <span class="stat-pill stat-streak">Серия: ${appState.streak} дн. 🔥</span>
+          <span class="stat-pill stat-stars">За урок: ${getLessonEarnedStars(activeLessonIndex)} из ${getLessonMaxStars(activeLessonIndex)} ⭐  </span>
+          <span class="stat-pill stat-stars">Всего: ${appState.stars} из ${getTotalMaxStars()} ⭐  </span>
+          <span class="stat-pill stat-streak">Серия: ${appState.streak} дн. 🔥  </span>
         </div>
         <button class="btn btn-primary btn-full" onclick="switchTab('map')">${hasNext ? 'На карту к следующей остановке ➔' : 'Вернуться на карту Бурятии ➔'}</button>
       </div>
