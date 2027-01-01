@@ -600,7 +600,13 @@ c||a.defaultPrevented?(a.preventDefault(),a.stopPropagation()):(a.preventDefault
   </nav>
 </div><script>
   const TEST_UNLOCK_ALL_ROUNDS = false;
-  const MASCOT_ASSET_PATH = 'buryaadai.png';
+  const MASCOT_CANDIDATES = [
+    'buryaadai.png',
+    '../../buryaadai.png',
+    'images/buryaadai.png',
+    '/buryaadai/buryaadai.png',
+    '/buryaadai/games/buryaadai/buryaadai.png'
+  ];
 
   const BUUZA_SVG = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
     <ellipse cx="60" cy="96" rx="48" ry="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
@@ -628,13 +634,18 @@ c||a.defaultPrevented?(a.preventDefault(),a.stopPropagation()):(a.preventDefault
   const SHEEP_HEAD_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="16" cy="50" rx="13" ry="7" transform="rotate(-15 16 50)" fill="#efe4cf"/><ellipse cx="84" cy="50" rx="13" ry="7" transform="rotate(15 84 50)" fill="#efe4cf"/><circle cx="50" cy="24" r="15" fill="#fffdf9"/><circle cx="34" cy="29" r="13" fill="#fffdf9"/><circle cx="66" cy="29" r="13" fill="#fffdf9"/><ellipse cx="50" cy="55" rx="28" ry="25" fill="#fffaf0" stroke="#e7dcc8" stroke-width="2"/><ellipse cx="32" cy="60" rx="5" ry="3.5" fill="#fda4af" opacity="0.6"/><ellipse cx="68" cy="60" rx="5" ry="3.5" fill="#fda4af" opacity="0.6"/><circle cx="38" cy="51" r="4.2" fill="#1e293b"/><circle cx="36.8" cy="49.8" r="1.5" fill="#ffffff"/><circle cx="62" cy="51" r="4.2" fill="#1e293b"/><circle cx="60.8" cy="49.8" r="1.5" fill="#ffffff"/><path d="M44 65 Q50 70 56 65" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/><path d="M30 78 Q50 86 70 78" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/></svg>`;
 
   window.fallbackIcon = function(el, mode) {
-    if (el && el.parentElement) {
-      el.parentElement.innerHTML = mode === 'head' ? SHEEP_HEAD_SVG : SHEEP_FULL_SVG;
+    if (!el || !el.parentElement) return;
+    const nextIdx = Number(el.dataset.tryIdx || 0) + 1;
+    if (nextIdx < MASCOT_CANDIDATES.length) {
+      el.dataset.tryIdx = nextIdx;
+      el.src = MASCOT_CANDIDATES[nextIdx];
+      return;
     }
+    el.parentElement.innerHTML = mode === 'head' ? SHEEP_HEAD_SVG : SHEEP_FULL_SVG;
   };
 
   function renderMascotHTML(mode = 'full') {
-    return `<img src="${MASCOT_ASSET_PATH}" alt="Буряадай" onerror="window.fallbackIcon(this, '${mode}')" />`;
+    return `<img src="${MASCOT_CANDIDATES[0]}" data-try-idx="0" alt="Буряадай" onerror="window.fallbackIcon(this, '${mode}')" />`;
   }
 
   document.getElementById('brand-icon-slot').innerHTML = renderMascotHTML('head');
